@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ambil Nomor Antrean</title>
+  <style>
+    body {
+      text-align: center;
+      font-family: Arial, sans-serif;
+      background: #f0f0f0;
+      padding-top: 20px;
+    }
+    #queueCanvas {
+      margin-top: 20px;
+      border-radius: 15px;
+      background: #1E88E5;
+    }
+    p {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Nomor Antrean Anda</h1>
+  <canvas id="queueCanvas" width="800" height="1100"></canvas>
+  <p style="font-size:24px;">Nomor: <span id="queueNumber">-</span></p>
+  <p style="font-size:18px; color:#555;">Screenshot untuk ditunjukkan di loket</p>
+
+  <script>
+    // === SIMULASI AMBIL NOMOR ANTREAN DARI SERVER ===
+    // Ganti ini dengan API / Web App URL asli kalau sudah ada
+    async function getQueueNumber() {
+      try {
+        const response = await fetch('https://script.google.com/macros/s/YOUR_WEB_APP_ID/exec');
+        const data = await response.text();
+        // parsing nomor dari halaman web app sederhana (kalau pakai HTML plain)
+        // atau sesuaikan dengan response JSON dari web app mu
+        return data.match(/\d+/)[0] || 1;
+      } catch (e) {
+        console.log('Gagal ambil nomor antrean, pakai 1', e);
+        return 1;
+      }
+    }
+
+    async function drawQueue() {
+      const queueNumber = await getQueueNumber();
+      document.getElementById('queueNumber').textContent = queueNumber;
+
+      const canvas = document.getElementById('queueCanvas');
+      const ctx = canvas.getContext('2d');
+
+      // Background
+      ctx.fillStyle = "#1E88E5";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+
+      // Nomor antrean besar
+      ctx.fillStyle = "white";
+      ctx.font = "bold 280px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText(queueNumber, canvas.width/2, canvas.height/2 + 100);
+
+      // Footer
+      ctx.font = "40px Arial";
+      ctx.fillText("Terima kasih telah menunggu", canvas.width/2, canvas.height - 50);
+    }
+
+    drawQueue();
+  </script>
+</body>
+</html>
